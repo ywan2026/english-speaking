@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>AI·에듀테크 활용 말하기 수업과 평가</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎙️</text></svg>" />
+</head>
+<body>
+  <div id="wallpaper"></div>
+
+  <!-- ───────── 메뉴바 ───────── -->
+  <header id="menubar">
+    <div class="mb-left">
+      <span class="mb-logo">🎙️</span>
+      <span class="mb-app" id="mbTitle">말하기 수업·평가</span>
+      <label class="mb-live" title="켜면 강의자가 넘기는 대로 함께 넘어가요">
+        <span class="live-dot"></span>
+        <span class="mb-live-text">실시간 강의</span>
+        <span class="switch"><input type="checkbox" id="liveToggle" checked /><i></i></span>
+        <span class="mb-live-state" id="liveState">ON</span>
+      </label>
+      <button class="mb-btn" id="btnQR">QR 코드</button>
+      <button class="mb-btn" id="btnPDF">PDF 저장</button>
+      <button class="mb-btn host-only" id="btnAccounts">계정 관리</button>
+    </div>
+    <div class="mb-right">
+      <span class="mb-timer hidden" id="timerBadge">⏱ <b id="timerText">00:00</b></span>
+      <button class="mb-btn mb-key hidden" id="btnMyAccount">🔑 내 체험 계정</button>
+      <span class="mb-people" id="peopleBadge" title="지금 접속 중">👥 <b id="peopleCount">1</b></span>
+      <span class="mb-me" id="meChip"></span>
+      <span class="mb-mode" id="modeChip"></span>
+    </div>
+  </header>
+
+  <!-- ───────── 본문 ───────── -->
+  <main id="desktop">
+    <section id="window" class="mac-window">
+      <div class="titlebar">
+        <div class="traffic">
+          <button class="tl red" title="채팅 접기/펼치기" data-action="toggle-chat"></button>
+          <button class="tl yellow" title="목차" data-action="open-grid"></button>
+          <button class="tl green" title="전체 화면" data-action="fullscreen"></button>
+        </div>
+        <div class="tb-title" id="tbTitle">강의자료</div>
+        <div class="tb-right">
+          <span class="follow-hint hidden" id="followHint">강의 위치 <b id="hostPos">1</b>
+            <button class="mini-btn" id="btnGoHost">이동</button></span>
+        </div>
+      </div>
+      <div class="stage-wrap" id="stageWrap">
+        <div class="stage" id="stage"></div>
+        <div class="board hidden" id="board">
+          <div class="board-head">
+            <div><span class="board-kicker">채팅 크게 보기</span><h2 id="boardQ">채팅</h2></div>
+            <button class="mini-btn" id="boardClose">닫기</button>
+          </div>
+          <div class="board-grid" id="boardGrid"></div>
+        </div>
+      </div>
+      <div class="toolbar">
+        <button class="tool-btn" id="btnPrev" title="이전 (←)">‹</button>
+        <div class="pager"><b id="pageNow">1</b> / <span id="pageTotal">1</span></div>
+        <button class="tool-btn" id="btnNext" title="다음 (→)">›</button>
+        <div class="tool-sec" id="toolSec"></div>
+        <div class="tool-spacer"></div>
+        <div class="host-tools host-only">
+          <button class="tool-pill hidden" id="btnPin">📌 질문 고정</button>
+          <button class="tool-pill hidden" id="btnTimer">⏱ 타이머</button>
+          <button class="tool-pill" id="btnBoard">🗂 채팅 크게 보기</button>
+        </div>
+        <button class="tool-pill" data-action="open-grid">▦ 목차</button>
+        <button class="tool-pill" data-action="fullscreen">⛶</button>
+      </div>
+    </section>
+
+    <!-- ───────── 채팅 사이드바 ───────── -->
+    <aside id="chat" class="sidebar">
+      <div class="side-head">
+        <div class="side-title">💬 채팅 <span class="muted" id="chatCount"></span></div>
+        <div class="side-actions">
+          <button class="icon-btn host-only" id="btnClearChat" title="채팅 비우기">🗑</button>
+          <button class="icon-btn" id="btnCollapse" title="채팅 접기">⟩</button>
+        </div>
+      </div>
+      <div class="pinned hidden" id="pinned">
+        <div class="pin-label">📌 지금의 질문</div>
+        <div class="pin-text" id="pinText"></div>
+        <button class="pin-x host-only" id="btnUnpin" title="고정 해제">✕</button>
+      </div>
+      <div class="msgs" id="msgs"></div>
+      <form class="composer" id="composer">
+        <textarea id="msgInput" rows="1" maxlength="4000" placeholder="메시지 입력 · Enter로 전송"></textarea>
+        <button type="submit" class="send-btn" title="보내기">↑</button>
+      </form>
+    </aside>
+    <button id="chatTab" class="chat-tab hidden" title="채팅 펼치기">💬<span class="badge" id="unread">0</span></button>
+  </main>
+
+  <!-- ───────── 시트(모달) ───────── -->
+  <div id="sheetBack" class="sheet-back hidden"></div>
+
+  <div class="sheet" id="sheetJoin">
+    <div class="sheet-icon">🎙️</div>
+    <h2>강의에 입장하기</h2>
+    <p class="muted" id="joinSub">이름을 입력하고 입장해 주세요.</p>
+    <form id="joinForm">
+      <input id="joinName" maxlength="20" placeholder="이름 (예: 김영어)" autocomplete="off" />
+      <div class="host-field hidden" id="hostField">
+        <input id="joinPw" type="password" placeholder="관리자 암호" autocomplete="off" />
+      </div>
+      <div class="join-err" id="joinErr"></div>
+      <button type="submit" class="btn-primary wide">입장</button>
+      <button type="button" class="link" id="btnHostToggle">강의자로 입장</button>
+    </form>
+  </div>
+
+  <div class="sheet" id="sheetQR">
+    <div class="sheet-bar"><span>QR 코드로 접속하기</span><button class="sheet-x" data-close>✕</button></div>
+    <div class="qr-box" id="qrBox"></div>
+    <div class="qr-url"><code id="qrUrl"></code><button class="mini-btn" id="btnCopyUrl">복사</button></div>
+  </div>
+
+  <div class="sheet wide" id="sheetAccounts">
+    <div class="sheet-bar"><span id="accTitle">체험 계정 관리</span>
+      <div class="seg" id="accTabs"><button class="seg-btn active" data-svc="plang">플랭스쿨</button><button class="seg-btn" data-svc="jarana">자라나톡</button></div>
+      <button class="sheet-x" data-close>✕</button></div>
+    <div class="acc-grid">
+      <div>
+        <label class="field-label">계정 목록 붙여넣기 <span class="muted">한 줄에 <code>아이디,비밀번호</code> 또는 엑셀 표 그대로</span></label>
+        <textarea id="accText" rows="10" placeholder="plang_t01,pass1234&#10;plang_t02,pass5678"></textarea>
+        <div class="row gap">
+          <button class="btn-secondary" id="btnAccUpload">업로드 (기존 목록 교체)</button>
+          <span class="muted" id="accMsg"></span>
+        </div>
+      </div>
+      <div>
+        <div class="stats">
+          <div><b id="stTotal">0</b><span>전체 계정</span></div>
+          <div><b id="stAssigned">0</b><span>배정됨</span></div>
+          <div><b id="stPeople">0</b><span>접속 연수생</span></div>
+        </div>
+        <div class="dist-state" id="distState">배포 전</div>
+        <div class="row gap">
+          <button class="btn-primary" id="btnDistribute">🚀 배포하기</button>
+          <button class="btn-danger" id="btnUndistribute">배포 취소 · 배정 초기화</button>
+        </div>
+        <p class="muted small">배포하면 접속한 연수생마다 비어 있는 계정이 하나씩 무작위로 배정돼요. 겹치지 않으며, 배포 후 늦게 들어온 사람도 자동으로 받습니다.</p>
+        <div class="acc-list" id="accList"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet" id="sheetMyAccount">
+    <div class="sheet-bar"><span>내 체험 계정</span><button class="sheet-x" data-close>✕</button></div>
+    <div class="field-label">플랭스쿨</div>
+    <div class="acct-card big" data-widget="account" data-service="plang">
+      <div class="acct-row"><span>아이디</span><b class="acct-id">—</b><button class="mini-btn" data-copy-from=".acct-id">복사</button></div>
+      <div class="acct-row"><span>비밀번호</span><b class="acct-pw">—</b><button class="mini-btn" data-copy-from=".acct-pw">복사</button></div>
+    </div>
+    <div class="field-label">자라나톡 <span class="muted">학교 검색: 송례중학교</span></div>
+    <div class="acct-card big" data-widget="account" data-service="jarana">
+      <div class="acct-row"><span>아이디</span><b class="acct-id">—</b><button class="mini-btn" data-copy-from=".acct-id">복사</button></div>
+      <div class="acct-row"><span>비밀번호</span><b class="acct-pw">—</b><button class="mini-btn" data-copy-from=".acct-pw">복사</button></div>
+    </div>
+    <p class="muted small">이 계정은 선생님에게만 보여요. 실습이 끝나면 로그아웃해 주세요.</p>
+  </div>
+
+
+  <div class="sheet wide tall" id="sheetExample">
+    <div class="sheet-bar"><span id="exampleTitle">예시</span><button class="sheet-x" data-close>✕</button></div>
+    <div class="ex-body" id="exampleBody"></div>
+  </div>
+
+  <div class="sheet xwide tall" id="sheetGrid">
+    <div class="sheet-bar"><span>목차</span><button class="sheet-x" data-close>✕</button></div>
+    <div class="toc">
+      <nav class="toc-nav" id="tocNav"></nav>
+      <div class="toc-body" id="grid"></div>
+    </div>
+  </div>
+
+  <div id="toasts"></div>
+  <div id="print-root"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/vendor/supabase.js"></script>
+  <script src="js/vendor/qrcode.js"></script>
+  <script src="js/slides.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/backend.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
