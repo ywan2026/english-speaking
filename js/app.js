@@ -481,7 +481,7 @@
       if (acc?.status === "ok") {
         id.textContent = acc.login_id; pw.textContent = acc.login_pw; el.classList.add("ready");
       } else if (acc?.status === "empty") {
-        id.textContent = "계정이 부족해요"; pw.textContent = "강의자에게 알려 주세요"; el.classList.remove("ready");
+        id.textContent = "배포 대기 중"; pw.textContent = "—"; el.classList.remove("ready");
       } else {
         id.textContent = distOn(svc) ? "받는 중…" : "배포 대기 중"; pw.textContent = "—"; el.classList.remove("ready");
       }
@@ -502,8 +502,7 @@
         myAccounts[svc] = r;
         fillAccountWidgets();
         if (r?.status === "ok" && first) toast(`🔑 ${SERVICES[svc]} 체험 계정이 배정됐어요`);
-        if (r?.status === "empty") toast(`${SERVICES[svc]} 계정이 부족해요. 강의자에게 알려 주세요.`, "err");
-      } catch (e) { toast("계정 받기 실패: " + errMsg(e), "err"); }
+      } catch (e) { console.warn("account claim", e); }
       finally { claiming[svc] = false; }
     }
   }
