@@ -216,7 +216,7 @@
                 ${s.standards.map(([c, t]) => `<button type="button" class="ws-std" data-code="${esc(c)}" data-text="${esc(t)}"><code>${esc(c)}</code>${esc(t)}</button>`).join("")}
               </div>
             </div>
-            <div class="ws-field"><label>② 주제</label><input data-ws-f="topic" placeholder="예: 우리 학교에서 내가 좋아하는 장소 소개하기"></div>
+            <div class="ws-field"><label>② 주제</label><input data-ws-f="topic" placeholder="예: 친구에게 우리 학교 장소 추천하기"></div>
             <div class="ws-field"><label>③ 평가기준</label><textarea data-ws-f="criteria" rows="3" placeholder="예: 장소의 위치·특징·할 수 있는 일을 구체적으로 설명하고, 제안하는 표현을 정확하게 쓴다."></textarea></div>
           </div>
           <div class="ws-col">
